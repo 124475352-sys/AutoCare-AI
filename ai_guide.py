@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 from google import genai
+import re
 
 class AIGuide(ABC):
 
@@ -51,6 +52,9 @@ class GeminiAIGuide(AIGuide):
         - Refer users to verified database specifications.
         - Do not provide a complete repair procedure.
         - Recommend the official vehicle service manual.
+        Do not include numerical values or numbered lists.
+Do not repeat the vehicle year or engine size.
+Use plain text with short headings.
         """
 
         response = client.interactions.create(
@@ -78,7 +82,16 @@ class SafeAIGuide(AIGuide):
 
             if not guide or not guide.strip():
                 raise ValueError("Empty AI response")
+            if re.search(r"\d", guide):
+                raise ValueError("Potential unverified technical value")
 
+            if re.search(
+                r"\b(one|two|three|four|five|six|seven|eight|nine|ten)"
+                r"\s+(litres?|liters?|newton.metres?|millilitres?)\b",
+                guide,
+                re.IGNORECASE
+            ):
+                raise ValueError("Potential unverified specification")
             return guide
 
         except Exception as error:

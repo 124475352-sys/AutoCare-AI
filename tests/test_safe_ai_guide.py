@@ -56,3 +56,14 @@ def test_fallback_safety_warning():
 
     assert "qualified mechanic" in result
     assert "verified maintenance" in result
+
+def test_unverified_technical_value():
+
+    class UnsafeProvider:
+        def generate_guide(self, vehicle, task, specifications):
+            return "Use 5 litres of engine oil."
+
+    guide = SafeAIGuide(UnsafeProvider())
+    result = guide.generate_guide({}, {}, [])
+
+    assert "temporarily unavailable" in result

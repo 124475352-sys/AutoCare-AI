@@ -2,7 +2,7 @@ from flask import Flask, request
 from vehicle_validation import validate_vehicle
 from vehicle_validation import get_vehicle_id
 from maintenance_data import list_tasks_for_vehicle
-from ai_guide import MockAIGuide
+from ai_guide import GeminiAIGuide, SafeAIGuide
 from flask import render_template
 from vehicle_validation import list_supported_vehicles
 from maintenance_data import list_specifications
@@ -94,7 +94,7 @@ def maintenance_guide():
 
     specifications = list_specifications(vehicle_id, task_id)
 
-    ai = MockAIGuide()
+    ai = SafeAIGuide(GeminiAIGuide())
 
     guide_text = ai.generate_guide(
         vehicle_details,
