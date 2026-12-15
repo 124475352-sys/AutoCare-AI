@@ -64,6 +64,36 @@ class GeminiAIGuide(AIGuide):
 
         return response.output_text
 
+class SafeAIGuide(AIGuide):
+
+    def __init__(self, provider):
+        self.provider = provider
+
+    def generate_guide(self, vehicle, task, specifications):
+
+        try:
+            guide = self.provider.generate_guide(
+                vehicle, task, specifications
+            )
+
+            if not guide or not guide.strip():
+                raise ValueError("Empty AI response")
+
+            return guide
+
+        except Exception as error:
+
+            print(f"AI guide failed: {type(error).__name__}")
+
+            return (
+                "AI-generated guidance is temporarily unavailable.\n\n"
+                "Please refer to the verified maintenance "
+                "specifications displayed on this page.\n\n"
+                "Consult the official vehicle service manual "
+                "or a qualified mechanic before carrying out "
+                "maintenance."
+            )
+
 
 class MockAIGuide(AIGuide):
 
