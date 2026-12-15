@@ -303,18 +303,16 @@ def update_engine_name():
     conn.commit()
     conn.close()
 
-if __name__ == "__main__":
-
+def seed_vehicles():
     create_database()
 
-    vehicle = find_vehicle(
-        "Opel", "Astra", 2015, "1.3 CDTI (A13DTE)"
-    )
-
-    if vehicle is None:
-        add_vehicle(
-            "Opel", "Astra", 2015, "1.3 CDTI (A13DTE)"
-        )
+    vehicles = [
+        ("Opel", "Astra", 2015, "1.3 CDTI (A13DTE)"),
+        ("Audi", "A3", 2016, "1.6 TDI 110"),
+        ("Volkswagen", "Golf", 2016, "1.6 TDI 110"),
+        ("Ford", "Focus", 2015, "1.6 TDCi"),
+        ("Ford", "Fiesta", 2017, "1.25 Petrol")
+    ]
 
     add_maintenance_task(
         "Engine Oil Change",
@@ -326,17 +324,25 @@ if __name__ == "__main__":
         "Replacing the engine air filter."
     )
 
-    vehicle = find_vehicle(
-        "Opel", "Astra", 2015, "1.3 CDTI (A13DTE)"
-    )
+    tasks = get_maintenance_tasks()
 
-    vehicle_id = vehicle[0]
+    for vehicle in vehicles:
 
-    for task in get_maintenance_tasks():
-        if task[1] in [
-            "Engine Oil Change",
-            "Air Filter Replacement"
-        ]:
-            link_vehicle_task(vehicle_id, task[0])
+        existing = find_vehicle(*vehicle)
 
+        if existing is None:
+            add_vehicle(*vehicle)
+
+        vehicle_id = find_vehicle(*vehicle)[0]
+
+        for task in tasks:
+            if task[1] in [
+                "Engine Oil Change",
+                "Air Filter Replacement"
+            ]:
+                link_vehicle_task(vehicle_id, task[0])
+
+
+if __name__ == "__main__":
+    seed_vehicles()
     print("Database setup complete!")

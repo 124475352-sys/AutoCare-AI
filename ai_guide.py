@@ -52,9 +52,14 @@ class GeminiAIGuide(AIGuide):
         - Refer users to verified database specifications.
         - Do not provide a complete repair procedure.
         - Recommend the official vehicle service manual.
-        Do not include numerical values or numbered lists.
-Do not repeat the vehicle year or engine size.
-Use plain text with short headings.
+        - Do not include numerical values or numbered lists.
+        - Do not repeat the vehicle year or engine size.
+        - Use plain text with short headings.
+        - Do not repeat the vehicle make, model, year or engine name.
+        - Do not include any digits anywhere in your response.
+        - Do not use numbered lists.
+        - Start directly with the purpose of the maintenance task.
+        - Use plain text and unnumbered headings.
         """
 
         response = client.interactions.create(
@@ -83,6 +88,7 @@ class SafeAIGuide(AIGuide):
             if not guide or not guide.strip():
                 raise ValueError("Empty AI response")
             if re.search(r"\d", guide):
+                print("Safety validation: numerical value detected")
                 raise ValueError("Potential unverified technical value")
 
             if re.search(
