@@ -2,18 +2,21 @@
 
 ## Project Overview
 
-AutoCare AI is an intelligent vehicle maintenance assistant developed for IS3329.
+AutoCare AI is a vehicle maintenance assistant.
 
-The application allows users to select a supported vehicle, choose a maintenance task and receive a maintenance overview alongside verified technical specifications where available.
+The application allows users to select a supported vehicle and maintenance task. It uses Google Gemini to generate beginner-friendly maintenance guidance, while verified technical specifications are retrieved separately from a SQLite database.
 
-## Current Features
+The aim is to make vehicle maintenance information easier to understand without relying on AI to invent technical specifications.
 
-- Vehicle selection using dependent dropdown menus.
-- Vehicle validation against a SQLite database.
-- Vehicle-specific maintenance task selection.
-- Mock AI-generated maintenance guidance.
-- Display of verified technical specifications.
-- Safety warnings when specifications are unavailable.
+## Features
+
+- Vehicle and engine selection through dropdown menus.
+- Vehicle and maintenance task validation.
+- Real AI-generated maintenance guidance using Google Gemini.
+- Separate display of verified technical specifications.
+- Warnings when verified specifications are unavailable.
+- AI output validation.
+- Safe fallback messages when the AI service fails.
 - Automated unit and integration testing.
 
 ## Technologies Used
@@ -21,113 +24,110 @@ The application allows users to select a supported vehicle, choose a maintenance
 - Python 3.14
 - Flask
 - SQLite
-- HTML
-- CSS
-- JavaScript
+- Google Gemini API
+- python-dotenv
+- HTML, CSS and JavaScript
 - pytest
+- pytest-cov
 - Git and GitHub
 
-## Project Architecture
+## Architecture
 
-The application follows a layered modular monolith architecture.
+The application follows a layered modular monolith architecture. Each module has a separate responsibility while running as part of a single application.
 
 | Component | Responsibility |
 |---|---|
 | app.py | Flask routes and application controller |
-| database.py | Database operations and data storage |
-| vehicle_validation.py | Vehicle validation and identification |
-| maintenance_data.py | Maintenance tasks and specifications |
-| ai_guide.py | AI interface and mock implementation |
-| seed_specifications.py | Technical specification data setup |
-| templates/ | HTML user interface |
-| static/ | CSS styling and JavaScript |
-| tests/ | Automated unit and integration tests |
+| ai_guide.py | AI integration, output validation and failure handling |
+| database.py | SQLite database and data access |
+| vehicle_validation.py | Vehicle validation |
+| maintenance_data.py | Maintenance tasks and verified specifications |
+| seed_specifications.py | Initial specification data |
+| templates/ | HTML pages |
+| static/ | CSS and JavaScript |
+| tests/ | Automated testing |
+| sources.md | Technical specification references |
+
+The original AIGuide interface from Deliverable 2 has been retained.
+
+GeminiAIGuide provides real AI-generated responses, MockAIGuide remains available for testing, and SafeAIGuide handles AI failures and output validation.
+
+This allows the AI provider to be replaced without restructuring the application.
 
 ## Installation
 
 Clone the repository:
 
-```bash
+```powershell
 git clone https://github.com/124475352-sys/AutoCare-AI.git
 cd AutoCare-AI
 ```
 
 Create a virtual environment:
 
-```bash
-python -m venv .venv
-```
-
-Activate the virtual environment on Windows PowerShell:
-
 ```powershell
-.\.venv\Scripts\Activate.ps1
+py -m venv .venv
 ```
 
 Install the required dependencies:
 
-```bash
-python -m pip install -r requirements.txt
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
+
+## Gemini API Configuration
+
+The application requires a Google Gemini API key to generate live AI responses.
+
+1. Visit https://aistudio.google.com/apikey
+2. Create an API key.
+3. Create a file named `.env` in the main project folder.
+4. Add the following:
+
+```text
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+Replace the placeholder with your own API key.
+
+The selected model must be available to your Google AI Studio project.
+
+The `.env` file is excluded from GitHub using `.gitignore`. API keys should never be committed to the repository.
+
+If the API key is missing or the AI service is unavailable, the application displays a safe fallback message.
 
 ## Database Setup
 
-Create the database and populate the supported vehicle and maintenance tasks:
+Run the following command to initialise the database:
 
-```bash
-python database.py
+```powershell
+.\.venv\Scripts\python.exe database.py
 ```
 
 Populate the technical specifications:
 
-```bash
-python seed_specifications.py
+```powershell
+.\.venv\Scripts\python.exe seed_specifications.py
 ```
 
 ## Running the Application
 
-```bash
-python app.py
+Start the Flask application:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
 ```
 
 Open the following address in a web browser:
 
 http://127.0.0.1:5000
 
-## Running the Tests
+Select a supported vehicle, choose a maintenance task and generate a maintenance guide.
 
-```bash
-python -m pytest -v
-```
+## Supported Vehicles
 
-At the Deliverable 2 development stage, all 48 automated
-tests passed, achieving 87% statement coverage across
-the five core Python modules.
-
-The Flask application component achieved 98% coverage.
-
-### Code Coverage
-
-To generate a detailed coverage report:
-
-```bash
-python -m pytest --cov=app --cov=database --cov=vehicle_validation --cov=maintenance_data --cov=ai_guide --cov-report=term-missing
-```
-
-| Component | Coverage |
-|---|---:|
-| Application | 98% |
-| Database | 87% |
-| Vehicle validation | 81% |
-| AI guide | 74% |
-| Maintenance data | 72% |
-| Overall | 87% |
-
-Database initialisation and application startup were also
-tested manually using a fresh installation from GitHub.
-
-
-## Supported Vehicle
+The current prototype supports:
 
 - Make: Opel
 - Model: Astra
@@ -139,31 +139,114 @@ Supported maintenance tasks:
 - Engine Oil Change
 - Air Filter Replacement
 
+Vehicle coverage is intentionally limited to avoid introducing unverified technical specifications.
+
+## AI Safety and Risk Mitigation
+
+Technical specifications are retrieved from the database rather than generated by the AI.
+
+Gemini is instructed to provide general maintenance guidance without inventing technical values such as oil capacities or torque settings.
+
+The SafeAIGuide component checks generated responses for potentially unverified numerical values.
+
+If the response fails validation, the application displays a safe fallback message instead.
+
+The application also handles:
+
+- AI connection failures.
+- API errors.
+- Request timeouts.
+- Empty AI responses.
+- Potentially unverified numerical values.
+- Unsupported vehicles and maintenance tasks.
+
+Users are advised to consult the official vehicle service manual or a qualified mechanic.
+
+The current validation mechanism reduces risk but cannot guarantee that every AI response is accurate or safe.
+
+No personal information, vehicle registration numbers or user accounts are required.
+
+## Testing
+
+Automated tests can be run using:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+To measure code coverage:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest --cov=app --cov=database --cov=vehicle_validation --cov=maintenance_data --cov=ai_guide --cov-report=term-missing
+```
+
+### Final Test Results
+
+- 54 automated tests passed.
+- Testing completed in 2.74 seconds.
+- Overall core application statement coverage: 84%.
+
+| Module | Coverage |
+|---|---:|
+| ai_guide.py | 68% |
+| app.py | 98% |
+| database.py | 87% |
+| maintenance_data.py | 72% |
+| vehicle_validation.py | 81% |
+| Overall | 84% |
+
+The automated tests cover vehicle validation, database operations, maintenance data retrieval, application integration and AI failure handling.
+
+Simulated AI providers are used during automated testing to avoid unnecessary API requests.
+
+A live Gemini response was also tested separately during development.
+
+Code coverage does not measure AI response accuracy or frontend code.
+
+## Deliverable 3 Improvements
+
+The main improvements made since Deliverable 2 include:
+
+- Integration of the real Google Gemini API.
+- Retention of the original AI component interface.
+- Implementation of AI failure handling.
+- Implementation of AI output validation.
+- Integration of live AI with the Flask application.
+- Additional automated tests.
+- Increase from 48 to 54 passing tests.
+- Updated project documentation.
+
 ## Current Limitations
 
-- The AI component currently uses a mock implementation.
-- Vehicle coverage is limited to one vehicle configuration.
-- Technical specification coverage is limited.
-- The application is intended for local prototype demonstration rather than production use.
+- Limited vehicle and maintenance task coverage.
+- Limited availability of verified technical specifications.
+- Dependence on internet access and Gemini API availability.
+- AI responses may vary between requests.
+- Output validation cannot identify every inaccurate or unsafe statement.
+- SQLite and the local Flask development server are intended for prototype use.
 
-## Safety and Data Accuracy
+The planned expansion to additional vehicles was deferred to prioritise the completion, testing and safety of the main feature.
 
-Technical specifications are stored separately from AI-generated guidance. Only specifications marked as verified are displayed.
+## Future Improvements
 
-The application does not replace official manufacturer documentation or professional mechanical advice.
-
-Technical specification references are recorded in sources.md.
+- Expand the range of supported vehicles.
+- Add more verified maintenance specifications.
+- Improve AI output validation.
+- Improve the user interface.
+- Conduct further usability testing.
+- Review maintenance guidance with qualified automotive professionals.
+- Introduce cloud-based infrastructure if required for scalability.
 
 ## Version Control
 
-Initial development was completed locally in PyCharm. Git version control was introduced during the final stages of Deliverable 2. Earlier development changes were recorded through PyCharm Local History.
+Git and GitHub were used to manage the project.
 
-## Academic Information
+Regular commits were made throughout Deliverable 3 to record changes to AI integration, failure handling, safety validation, automated testing and documentation.
 
-Module: IS3329 Application Architectures and Emerging Technologies
+Repository:
 
-Institution: University College Cork
+https://github.com/124475352-sys/AutoCare-AI
 
-Academic Year: 2026/2027
+## Disclaimer
 
-Deliverable: 2 - Component Implementation
+AutoCare AI is an academic prototype. It is not a replacement for official manufacturer documentation or professional mechanical advice.
