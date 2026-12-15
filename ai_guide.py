@@ -1,11 +1,68 @@
 from abc import ABC, abstractmethod
-
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from google import genai
 
 class AIGuide(ABC):
 
     @abstractmethod
     def generate_guide(self, vehicle, task, specifications):
         pass
+
+class GeminiAIGuide(AIGuide):
+
+    def generate_guide(self, vehicle, task, specifications):
+
+        load_dotenv(Path(__file__).with_name(".env"))
+
+        api_key = os.getenv("GEMINI_API_KEY")
+        model = os.getenv(
+            "GEMINI_MODEL", "gemini-3.5-flash-lite"
+        )
+
+        if not api_key:
+            raise ValueError("Gemini API key is missing.")
+
+        client = genai.Client(api_key=api_key)
+
+        prompt = f"""
+        You are AutoCare AI, a vehicle maintenance assistant.
+
+        Vehicle:
+        {vehicle['make']} {vehicle['model']}
+        Year: {vehicle['year']}
+        Engine: {vehicle['engine']}
+
+        Maintenance task: {task['name']}
+        Description: {task['description']}
+
+        Provide a beginner-friendly maintenance overview.
+
+        Include:
+        - Purpose of the maintenance task
+        - General preparation
+        - Safety precautions
+        - When to consult a mechanic
+
+        Rules:
+        - Never invent technical specifications.
+        - Do not provide torque values or fluid capacities.
+        - Refer users to verified database specifications.
+        - Do not provide a complete repair procedure.
+        - Recommend the official vehicle service manual.
+        """
+
+        response = client.interactions.create(
+            model=model,
+            input=prompt,
+            timeout=30
+        )
+
+        if not response.output_text:
+            raise ValueError("Gemini returned an empty response.")
+
+        return response.output_text
 
 
 class MockAIGuide(AIGuide):
