@@ -67,8 +67,11 @@ def test_unsupported_vehicle(monkeypatch):
     assert b"Vehicle not supported" in response.data
 
 def test_complete_maintenance_journey(tmp_path, monkeypatch):
-    from ai_guide import MockAIGuide
-    monkeypatch.setattr("app.GeminiAIGuide", MockAIGuide)
+    class TestProvider:
+        def generate_guide(self, vehicle, task, specifications):
+            return "Maintenance guidance generated successfully."
+
+    monkeypatch.setattr("app.GeminiAIGuide", TestProvider)
     monkeypatch.setattr(
         database, "DB_NAME",
         str(tmp_path / "integration.db")
@@ -137,7 +140,7 @@ def test_complete_maintenance_journey(tmp_path, monkeypatch):
     assert response.status_code == 200
     assert b"Synthetic Verified Specification" in response.data
     assert b"Synthetic Unverified Specification" not in response.data
-    assert b"temporarily unavailable" in response.data
+    assert b"Maintenance guidance generated successfully." in response.data
 
 
 @pytest.mark.parametrize("invalid_year", [
